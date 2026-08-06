@@ -1,0 +1,52 @@
+{
+  "manifest_version": 3,
+  "name": "LLM Web Translator",
+  "version": "0.1.0",
+  "description": "Translate web content using LLM API",
+  "permissions": [
+    "contextMenus",
+    "storage",
+    "activeTab",
+    "scripting"
+  ],
+  "icons": {
+    "16": "src/icons/icon16.png",
+    "48": "src/icons/icon48.png",
+    "128": "src/icons/icon128.png"
+  },
+  "action": {
+    "default_popup": "src/popup/index.html",
+    "default_icon": {
+      "16": "src/icons/icon16.png",
+      "48": "src/icons/icon48.png",
+      "128": "src/icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "service-worker-loader.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "js": [
+        "assets/index.ts-loader-x6LVL6d1.js"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "resources": [
+        "assets/config-DN_olMrG.js",
+        "assets/translator-COJmIX2P.js",
+        "assets/index.ts-BRJReW9Y.js"
+      ],
+      "use_dynamic_url": false
+    }
+  ]
+}

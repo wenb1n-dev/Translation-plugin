@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>LLM Translator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --color-primary: #171717;
+      --color-on-primary: #FFFFFF;
+      --color-accent: #A16207;
+      --color-accent-hover: #854D0E;
+      --color-background: #FFFFFF;
+      --color-foreground: #171717;
+      --color-muted: #F5F5F5;
+      --color-muted-fg: #737373;
+      --color-border: #E5E5E5;
+      --color-destructive: #DC2626;
+      --color-success: #16A34A;
+      --radius: 8px;
+      --transition: 150ms ease;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 360px;
+      font-family: 'Inter', -apple-system, system-ui, sans-serif;
+      font-size: 13px;
+      color: var(--color-foreground);
+      background: var(--color-background);
+    }
+
+    .header {
+      padding: 20px 20px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .header svg {
+      width: 24px;
+      height: 24px;
+      color: var(--color-accent);
+      flex-shrink: 0;
+    }
+
+    .header h1 {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .header .subtitle {
+      font-size: 11px;
+      color: var(--color-muted-fg);
+      font-weight: 400;
+      margin-top: 1px;
+    }
+
+    .header-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .section {
+      padding: 16px 20px;
+    }
+
+    .section + .section {
+      border-top: 1px solid var(--color-border);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 10px 16px;
+      background: var(--color-primary);
+      color: var(--color-on-primary);
+      border: none;
+      border-radius: var(--radius);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity var(--transition), transform var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.85;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .btn-primary .spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: var(--color-on-primary);
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .btn-save {
+      width: 100%;
+      padding: 10px 16px;
+      background: var(--color-accent);
+      color: var(--color-on-primary);
+      border: none;
+      border-radius: var(--radius);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background var(--transition), transform var(--transition);
+    }
+
+    .btn-save:hover {
+      background: var(--color-accent-hover);
+    }
+
+    .btn-save:active {
+      transform: scale(0.98);
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--color-muted-fg);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--color-border);
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--color-foreground);
+      background: var(--color-background);
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .field input:focus, .field select:focus {
+      outline: none;
+      border-color: var(--color-accent);
+      box-shadow: 0 0 0 3px rgba(161, 98, 7, 0.12);
+    }
+
+    .lang-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lang-row select {
+      flex: 1;
+    }
+
+    .lang-row .arrow {
+      color: var(--color-muted-fg);
+      flex-shrink: 0;
+    }
+
+    .lang-row .arrow svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .status {
+      text-align: center;
+      margin-top: 10px;
+      font-size: 12px;
+      font-weight: 500;
+      min-height: 18px;
+      transition: opacity var(--transition);
+    }
+
+    .status.success {
+      color: var(--color-success);
+    }
+
+    .status.error {
+      color: var(--color-destructive);
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--color-muted-fg);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 12px;
+    }
+  </style>
+  <script type="module" crossorigin src="/assets/index.html-MRjKODM1.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/config-DN_olMrG.js">
+</head>
+<body>
+  <div class="header">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 8l6 6"/>
+      <path d="M4 14l6-6 2-3"/>
+      <path d="M2 5h12"/>
+      <path d="M7 2h1"/>
+      <path d="M22 22l-5-10-5 10"/>
+      <path d="M14 18h6"/>
+    </svg>
+    <div class="header-text">
+      <h1>LLM Translator</h1>
+      <div class="subtitle">Translate web content with AI</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <button id="translatePage" class="btn-primary">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 5h12"/>
+        <path d="M8 2h1"/>
+        <path d="M6 8l6 6"/>
+        <path d="M5 14l6-6 2-3"/>
+        <path d="M14 14h7"/>
+        <path d="M14 18h7"/>
+        <path d="M14 22h7"/>
+        <path d="M5 22l5-10 5 10"/>
+        <path d="M8 18h4"/>
+      </svg>
+      <span id="translatePageText">Translate This Page</span>
+    </button>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Settings</div>
+
+    <div class="field">
+      <label for="apiKey">API Key</label>
+      <input type="password" id="apiKey" placeholder="sk-..." autocomplete="off">
+    </div>
+
+    <div class="field">
+      <label for="apiUrl">API URL</label>
+      <input type="text" id="apiUrl" placeholder="https://api.openai.com/v1/chat/completions">
+    </div>
+
+    <div class="field">
+      <label for="model">Model</label>
+      <input type="text" id="model" placeholder="gpt-4o-mini">
+    </div>
+
+    <div class="field">
+      <label>Languages</label>
+      <div class="lang-row">
+        <select id="sourceLang">
+          <option value="en">English</option>
+          <option value="zh">Chinese</option>
+          <option value="ja">Japanese</option>
+          <option value="ko">Korean</option>
+          <option value="fr">French</option>
+          <option value="de">German</option>
+          <option value="es">Spanish</option>
+          <option value="ru">Russian</option>
+        </select>
+        <span class="arrow">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14"/>
+            <path d="M12 5l7 7-7 7"/>
+          </svg>
+        </span>
+        <select id="targetLang">
+          <option value="en">English</option>
+          <option value="zh">Chinese</option>
+          <option value="ja">Japanese</option>
+          <option value="ko">Korean</option>
+          <option value="fr">French</option>
+          <option value="de">German</option>
+          <option value="es">Spanish</option>
+          <option value="ru">Russian</option>
+        </select>
+      </div>
+    </div>
+
+    <button id="save" class="btn-save">Save Settings</button>
+    <div id="status" class="status"></div>
+  </div>
+
+</body>
+</html>

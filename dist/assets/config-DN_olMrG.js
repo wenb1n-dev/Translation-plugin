@@ -1,0 +1,1 @@
+const t="translator_config";function o(){return{apiKey:"",apiUrl:"https://api.openai.com/v1/chat/completions",model:"gpt-4o-mini",sourceLang:"en",targetLang:"zh"}}async function c(){const a=(await chrome.storage.local.get(t))[t];return{...o(),...a}}async function r(n){const e={...await c(),...n};await chrome.storage.local.set({[t]:e})}export{c as g,r as s};
